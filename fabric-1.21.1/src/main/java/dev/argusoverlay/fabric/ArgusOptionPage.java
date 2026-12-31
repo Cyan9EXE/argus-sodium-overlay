@@ -104,11 +104,11 @@ public final class ArgusOptionPage {
                         50, 300, 5, ControlValueFormatter.percentage(),
                         (c, v) -> c.fontScalePercent = v, c -> c.fontScalePercent))
                 .add(intOpt("argusoverlay.option.offset_x", "argusoverlay.option.offset_x.tooltip",
-                        0, 1200, 2, v -> Component.literal(v + " px"),
-                        (c, v) -> c.offsetX = v, c -> clamp(c.offsetX, 0, 1200)))
+                        0, 3840, 1, v -> Component.literal(v + " px"),
+                        (c, v) -> c.offsetX = v, c -> clamp(c.offsetX, 0, 3840)))
                 .add(intOpt("argusoverlay.option.offset_y", "argusoverlay.option.offset_y.tooltip",
-                        0, 800, 2, v -> Component.literal(v + " px"),
-                        (c, v) -> c.offsetY = v, c -> clamp(c.offsetY, 0, 800)))
+                        0, 2160, 1, v -> Component.literal(v + " px"),
+                        (c, v) -> c.offsetY = v, c -> clamp(c.offsetY, 0, 2160)))
                 .build());
 
         groups.add(OptionGroup.createBuilder()

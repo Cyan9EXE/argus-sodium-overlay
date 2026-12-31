@@ -7,8 +7,10 @@ import java.io.IOException;
 import java.io.Reader;
 import java.io.Writer;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 
 public class ArgusOverlayConfig {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
@@ -106,6 +108,7 @@ public class ArgusOverlayConfig {
     public boolean showDiskTemp = false;
 
     private transient Path filePath;
+    private final transient Object saveLock = new Object();
 
     public void setFilePath(Path filePath) {
         this.filePath = filePath;
@@ -124,12 +127,26 @@ public class ArgusOverlayConfig {
                 config = null;
             }
         }
+        // Fallback to temp file if main file was empty/corrupted
+        if (config == null) {
+            Path tmp = path.resolveSibling(path.getFileName().toString() + ".tmp");
+            if (Files.exists(tmp)) {
+                try (Reader reader = Files.newBufferedReader(tmp, StandardCharsets.UTF_8)) {
+                    config = GSON.fromJson(reader, ArgusOverlayConfig.class);
+                } catch (Exception ignored) {
+                    config = null;
+                }
+            }
+        }
+        boolean createdNew = (config == null);
         if (config == null) {
             config = new ArgusOverlayConfig();
         }
         config.setFilePath(path);
         config.sanitize();
-        config.save();
+        if (createdNew || !Files.exists(path)) {
+            config.save();
+        }
         return config;
     }
 
@@ -144,25 +161,39 @@ public class ArgusOverlayConfig {
         fontScalePercent = Math.round(fontScalePercent / 5.0f) * 5;
         fontScalePercent = clamp(fontScalePercent, 50, 300);
 
-        offsetX = clamp(offsetX, -2000, 2000);
-        offsetY = clamp(offsetY, -2000, 2000);
+        offsetX = clamp(offsetX, 0, 3840);
+        offsetY = clamp(offsetY, 0, 2160);
         backgroundOpacityPercent = clamp(backgroundOpacityPercent, 0, 100);
+        backgroundOpacityPercent = Math.round(backgroundOpacityPercent / 5.0f) * 5;
+        backgroundOpacityPercent = clamp(backgroundOpacityPercent, 0, 100);
+        refreshIntervalMs = clamp(refreshIntervalMs, 250, 5000);
+        refreshIntervalMs = Math.round(refreshIntervalMs / 250.0f) * 250;
         refreshIntervalMs = clamp(refreshIntervalMs, 250, 5000);
         gpuIndex = clamp(gpuIndex, -1, 7);
     }
 
     public void save() {
-        if (filePath == null) return;
-        sanitize();
-        try {
-            Path parent = filePath.getParent();
-            if (parent != null) {
-                Files.createDirectories(parent);
+        Path target = filePath;
+        if (target == null) return;
+        synchronized (saveLock) {
+            sanitize();
+            try {
+                Path parent = target.getParent();
+                if (parent != null) {
+                    Files.createDirectories(parent);
+                }
+                Path tmp = target.resolveSibling(target.getFileName().toString() + ".tmp");
+                try (Writer writer = Files.newBufferedWriter(tmp, StandardCharsets.UTF_8)) {
+                    GSON.toJson(this, writer);
+                    writer.flush();
+                }
+                try {
+                    Files.move(tmp, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+                } catch (AtomicMoveNotSupportedException e) {
+                    Files.move(tmp, target, StandardCopyOption.REPLACE_EXISTING);
+                }
+            } catch (IOException ignored) {
             }
-            try (Writer writer = Files.newBufferedWriter(filePath, StandardCharsets.UTF_8)) {
-                GSON.toJson(this, writer);
-            }
-        } catch (IOException ignored) {
         }
     }
 

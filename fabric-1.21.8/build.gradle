@@ -2,7 +2,7 @@ plugins {
     id 'fabric-loom' version '1.13.6'
 }
 
-version = '1.0.0+mc1.21.8'
+version = '1.0.1+mc1.21.8'
 group = 'dev.argusoverlay'
 
 base {

@@ -4,6 +4,7 @@ import dev.argusoverlay.core.ArgusOverlayConfig;
 import dev.argusoverlay.core.ArgusOverlayCore;
 import dev.argusoverlay.core.DrawCanvas;
 import dev.argusoverlay.core.OverlayLayoutEngine;
+import dev.argusoverlay.core.SodiumConfigSync;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
@@ -37,12 +38,14 @@ public final class ArgusHudEditorScreen extends Screen {
         styleBtn = Button.builder(styleLabel(), b -> {
             ArgusOverlayConfig cfg = ArgusOverlayCore.config();
             cfg.style = cfg.style.next();
+            ArgusOverlayCore.saveConfig();
             refreshButtons();
         }).bounds(cx - 196, y1, 130, btnH).build();
 
         graphBtn = Button.builder(graphLabel(), b -> {
             ArgusOverlayConfig cfg = ArgusOverlayCore.config();
             cfg.showSparklines = !cfg.showSparklines;
+            ArgusOverlayCore.saveConfig();
             refreshButtons();
         }).bounds(cx - 62, y1, 90, btnH).build();
 
@@ -56,6 +59,7 @@ public final class ArgusHudEditorScreen extends Screen {
 
         scaleLabelBtn = Button.builder(scaleLabel(), b -> {
             ArgusOverlayCore.config().fontScalePercent = 100;
+            ArgusOverlayCore.saveConfig();
             refreshButtons();
         }).bounds(cx - 150, y2, 74, btnH).build();
 
@@ -64,6 +68,7 @@ public final class ArgusHudEditorScreen extends Screen {
 
         Button resetBtn = Button.builder(Component.translatable("argusoverlay.editor.reset"), b -> {
             ArgusOverlayCore.config().resetPosition();
+            ArgusOverlayCore.saveConfig();
             refreshButtons();
         }).bounds(cx - 24, y2, 92, btnH).build();
 
@@ -91,12 +96,14 @@ public final class ArgusHudEditorScreen extends Screen {
             cfg.anchor = cfg.anchor.next();
         }
         cfg.sanitize();
+        ArgusOverlayCore.saveConfig();
     }
 
     private void adjustScale(int delta) {
         ArgusOverlayConfig cfg = ArgusOverlayCore.config();
         cfg.fontScalePercent += delta;
         cfg.sanitize();
+        ArgusOverlayCore.saveConfig();
         refreshButtons();
     }
 
@@ -171,7 +178,7 @@ public final class ArgusHudEditorScreen extends Screen {
             int newY = (int) Math.round(mouseY - dragGrabOffsetY);
             OverlayLayoutEngine.applyTopLeftToConfig(
                     ArgusOverlayCore.config(), newX, newY,
-                    lastBounds.width, lastBounds.height, this.width, this.height
+                    lastBounds.width, lastBounds.height, this.width, this.height, true
             );
             refreshButtons();
             return true;
@@ -183,6 +190,7 @@ public final class ArgusHudEditorScreen extends Screen {
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
         if (button == 0 && dragging) {
             dragging = false;
+            ArgusOverlayCore.saveConfig();
             return true;
         }
         return super.mouseReleased(mouseX, mouseY, button);
@@ -213,6 +221,7 @@ public final class ArgusHudEditorScreen extends Screen {
                         lastBounds.x + dx, lastBounds.y + dy,
                         lastBounds.width, lastBounds.height, this.width, this.height
                 );
+                ArgusOverlayCore.saveConfig();
                 refreshButtons();
                 return true;
             }
@@ -221,8 +230,16 @@ public final class ArgusHudEditorScreen extends Screen {
     }
 
     @Override
+    public void removed() {
+        ArgusOverlayCore.saveConfig();
+        SodiumConfigSync.refreshBindingsFromConfig();
+        super.removed();
+    }
+
+    @Override
     public void onClose() {
         ArgusOverlayCore.saveConfig();
+        SodiumConfigSync.refreshBindingsFromConfig();
         if (this.minecraft != null) {
             this.minecraft.setScreen(parent);
         }

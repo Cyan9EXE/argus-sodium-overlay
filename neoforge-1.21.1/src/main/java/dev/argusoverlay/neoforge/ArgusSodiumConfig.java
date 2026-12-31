@@ -2,6 +2,7 @@ package dev.argusoverlay.neoforge;
 
 import dev.argusoverlay.core.ArgusOverlayConfig;
 import dev.argusoverlay.core.ArgusOverlayCore;
+import dev.argusoverlay.core.SodiumConfigSync;
 import net.caffeinemc.mods.sodium.api.config.ConfigEntryPoint;
 import net.caffeinemc.mods.sodium.api.config.StorageEventHandler;
 import net.caffeinemc.mods.sodium.api.config.option.ControlValueFormatter;
@@ -12,6 +13,7 @@ import net.caffeinemc.mods.sodium.api.config.structure.OptionPageBuilder;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.neoforged.fml.loading.FMLPaths;
 
 import java.util.function.Consumer;
 import java.util.function.Supplier;
@@ -21,6 +23,7 @@ public final class ArgusSodiumConfig implements ConfigEntryPoint {
 
     @Override
     public void registerConfigLate(ConfigBuilder builder) {
+        ArgusOverlayCore.init(FMLPaths.CONFIGDIR.get());
         ArgusOverlayConfig cfg = ArgusOverlayCore.config();
 
         OptionPageBuilder page = builder.createOptionPage()
@@ -32,7 +35,10 @@ public final class ArgusSodiumConfig implements ConfigEntryPoint {
                         .addOption(builder.createExternalButtonOption(id("open_editor"))
                                 .setName(Component.translatable("argusoverlay.option.open_editor"))
                                 .setTooltip(Component.translatable("argusoverlay.option.open_editor.tooltip"))
-                                .setScreenConsumer(parent -> Minecraft.getInstance().setScreen(new ArgusHudEditorScreen(parent))))
+                                .setScreenConsumer(parent -> {
+                                    SodiumConfigSync.flushPendingBeforeEditor();
+                                    Minecraft.getInstance().setScreen(new ArgusHudEditorScreen(parent));
+                                }))
                         .addOption(builder.createEnumOption(id("style"), ArgusOverlayConfig.OverlayStyle.class)
                                 .setName(Component.translatable("argusoverlay.option.style"))
                                 .setTooltip(Component.translatable("argusoverlay.option.style.tooltip"))
@@ -74,11 +80,11 @@ public final class ArgusSodiumConfig implements ConfigEntryPoint {
                                 50, 300, 5, 100, v -> Component.literal(v + "%"),
                                 v -> cfg.fontScalePercent = v, () -> cfg.fontScalePercent))
                         .addOption(intOpt(builder, "offset_x", "argusoverlay.option.offset_x", "argusoverlay.option.offset_x.tooltip",
-                                0, 1200, 2, 4, v -> Component.literal(v + " px"),
-                                v -> cfg.offsetX = v, () -> clamp(cfg.offsetX, 0, 1200)))
+                                0, 3840, 1, 4, v -> Component.literal(v + " px"),
+                                v -> cfg.offsetX = v, () -> clamp(cfg.offsetX, 0, 3840)))
                         .addOption(intOpt(builder, "offset_y", "argusoverlay.option.offset_y", "argusoverlay.option.offset_y.tooltip",
-                                0, 800, 2, 4, v -> Component.literal(v + " px"),
-                                v -> cfg.offsetY = v, () -> clamp(cfg.offsetY, 0, 800))))
+                                0, 2160, 1, 4, v -> Component.literal(v + " px"),
+                                v -> cfg.offsetY = v, () -> clamp(cfg.offsetY, 0, 2160))))
                 .addOptionGroup(builder.createOptionGroup()
                         .setName(Component.translatable("argusoverlay.group.metrics_default"))
                         .addOption(boolOpt(builder, "show_cpu_usage", "argusoverlay.option.show_cpu_usage", null, true, v -> cfg.showCpuUsage = v, () -> cfg.showCpuUsage))

@@ -219,6 +219,8 @@ public final class OverlayLayoutEngine {
 
     /**
      * Converts a desired top-left screen coordinate (newX, newY) into anchor-relative offsets in config.
+     * When autoSelectNearestCorner is true (e.g. mouse drag), automatically anchors to the nearest screen
+     * corner so offsets stay small and survive windowed/fullscreen resolution changes cleanly.
      */
     public static void applyTopLeftToConfig(
             ArgusOverlayConfig config,
@@ -229,10 +231,31 @@ public final class OverlayLayoutEngine {
             int screenWidth,
             int screenHeight
     ) {
+        applyTopLeftToConfig(config, newX, newY, scaledW, scaledH, screenWidth, screenHeight, false);
+    }
+
+    public static void applyTopLeftToConfig(
+            ArgusOverlayConfig config,
+            int newX,
+            int newY,
+            int scaledW,
+            int scaledH,
+            int screenWidth,
+            int screenHeight,
+            boolean autoSelectNearestCorner
+    ) {
         int clampedX = Math.max(0, Math.min(Math.max(0, screenWidth - scaledW), newX));
         int clampedY = Math.max(0, Math.min(Math.max(0, screenHeight - scaledH), newY));
 
         config.positionMode = ArgusOverlayConfig.PositionMode.CUSTOM_ANCHOR;
+        if (autoSelectNearestCorner) {
+            boolean right = (clampedX + scaledW / 2.0) >= (screenWidth / 2.0);
+            boolean bottom = (clampedY + scaledH / 2.0) >= (screenHeight / 2.0);
+            if (!right && !bottom) config.anchor = ArgusOverlayConfig.AnchorCorner.TOP_LEFT;
+            else if (right && !bottom) config.anchor = ArgusOverlayConfig.AnchorCorner.TOP_RIGHT;
+            else if (!right) config.anchor = ArgusOverlayConfig.AnchorCorner.BOTTOM_LEFT;
+            else config.anchor = ArgusOverlayConfig.AnchorCorner.BOTTOM_RIGHT;
+        }
         switch (config.anchor) {
             case TOP_LEFT:
                 config.offsetX = clampedX;
