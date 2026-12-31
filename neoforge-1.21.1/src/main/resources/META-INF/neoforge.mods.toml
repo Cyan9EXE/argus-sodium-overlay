@@ -1,0 +1,49 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "LicenseRef-MITNC-1.1"
+issueTrackerURL = "https://github.com/Cyan9EXE/argus-sodium-overlay/issues"
+
+[[mods]]
+modId = "argusoverlay"
+version = "${version}"
+displayName = "Argus Sodium Overlay"
+logoFile = "assets/argusoverlay/icon.png"
+authors = "Cyan9EXE"
+displayURL = "https://github.com/Cyan9EXE/argus-sodium-overlay"
+description = '''
+Displays live Argus kernel hardware sensor readings in Minecraft's Sodium / Sodium Extra overlay with freely adjustable font size and position.
+'''
+
+[[dependencies.argusoverlay]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1,)"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.argusoverlay]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1,1.21.2)"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.argusoverlay]]
+modId = "sodium"
+type = "required"
+versionRange = "[0.8.0,)"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.argusoverlay]]
+modId = "sodium_extra"
+type = "required"
+versionRange = "[0.9.0,)"
+ordering = "NONE"
+side = "CLIENT"
+
+[[mixins]]
+config = "argusoverlay.mixins.json"
+
+[modproperties.argusoverlay]
+"sodium:config_api_user" = "dev.argusoverlay.neoforge.ArgusSodiumConfig"

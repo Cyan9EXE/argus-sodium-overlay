@@ -1,0 +1,23 @@
+# Gradle & build outputs
+**/build/
+**/.gradle/
+**/gradle/
+**/gradlew
+**/gradlew.bat
+out/
+
+# Local third-party compile dependencies (Sodium / Sodium Extra / Embeddium / Rubidium Extra JARs)
+local-deps/*
+!local-deps/README.md
+
+# Packaged release outputs (distributed via GitHub Releases)
+dist/
+
+# Runtime & IDE files
+**/run/
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+*.log

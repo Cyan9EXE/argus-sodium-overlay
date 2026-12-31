@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "argusoverlay",
+  "version": "${version}",
+  "name": "Argus Sodium Overlay",
+  "description": "Displays live Argus kernel hardware sensor readings in Minecraft's Sodium / Sodium Extra overlay with freely adjustable font size and position.",
+  "authors": ["Cyan9EXE"],
+  "contact": {
+    "homepage": "https://github.com/Cyan9EXE/argus-sodium-overlay",
+    "sources": "https://github.com/Cyan9EXE/argus-sodium-overlay",
+    "issues": "https://github.com/Cyan9EXE/argus-sodium-overlay/issues"
+  },
+  "license": "LicenseRef-MITNC-1.1",
+  "icon": "assets/argusoverlay/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "dev.argusoverlay.fabric.ArgusOverlayMod"
+    ]
+  },
+  "mixins": [
+    "argusoverlay.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.18.0",
+    "minecraft": "~1.21.10",
+    "java": ">=21",
+    "fabric-api": "*",
+    "sodium": ">=0.7.0",
+    "sodium-extra": ">=0.7.0"
+  }
+}
