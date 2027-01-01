@@ -4,7 +4,7 @@
 [![Minecraft](https://img.shields.io/badge/Minecraft-1.20.1%20--%2026.3-brightgreen.svg)](https://github.com/Cyan9EXE/argus-sodium-overlay/releases)
 [![Loaders](https://img.shields.io/badge/Loaders-Fabric%20%7C%20Forge%20%7C%20NeoForge-blue.svg)](https://github.com/Cyan9EXE/argus-sodium-overlay/releases)
 
-一个依赖 **Sodium + Sodium Extra**（1.20.1 Forge 为 **Embeddium + Rubidium/Embeddium Extra**）的 Minecraft 客户端硬件监控叠加层模组。通过 [Argus](https://github.com/Ray-lea/Argus) 的官方只读接口实时读取内核传感器读数，在全屏 Minecraft 游戏内流畅呈现，支持**自由拖拽位置**与**自由缩放字体大小**。
+一个依赖 **[Argus](https://github.com/Ray-lea/Argus) + Sodium + Sodium Extra**（1.20.1 Forge 为 **Embeddium + Rubidium/Embeddium Extra**）的 Minecraft 客户端硬件监控叠加层模组。通过 [Argus](https://github.com/Ray-lea/Argus) 的官方只读接口实时读取内核传感器读数，在全屏 Minecraft 游戏内流畅呈现，支持**自由拖拽位置**与**自由缩放字体大小**。
 
 A Minecraft client hardware telemetry overlay mod depending on **Sodium + Sodium Extra** (or **Embeddium + Rubidium/Embeddium Extra** on 1.20.1 Forge). Reads live kernel hardware sensor metrics from [Argus](https://github.com/Ray-lea/Argus) via its official read-only MCP interface and displays them cleanly inside fullscreen Minecraft with freely adjustable font size and position.
 
